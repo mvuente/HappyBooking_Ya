@@ -13,12 +13,21 @@
         private readonly IEventService _eventService;
 
         /// <summary>
+        /// Экземпляр класса очереди бронирований
+        /// </summary>
+        private readonly IBookingQueue _bookingIdQueue;
+
+        /// <summary>
         /// Конструктор контроллера
         /// </summary>
         /// <param name="eventService"> Экземпляр класса сервиса событий </param>
-        public EventsController(IEventService eventService)
+        /// <param name="bookingIdQueue"> Экземпляр класса очереди бронирований </param>
+        public EventsController(
+            IEventService eventService,
+            IBookingQueue bookingIdQueue)
         {
             _eventService = eventService;
+            _bookingIdQueue = bookingIdQueue;
         }
 
         /// <summary>
@@ -137,7 +146,7 @@
         {
             var createdBooking = await _eventService.BookEventAsync(id, ct);
 
-            //сюда засунуть очередб
+            _bookingIdQueue.Enqueue(createdBooking.Id);
 
             var location = Url.Action(
                 action: nameof(BookEventAsync),

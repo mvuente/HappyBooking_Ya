@@ -1,17 +1,54 @@
 ﻿namespace HappyBooking_Ya.Workers
 {
+    /// <summary>
+    /// Реализация фонового обработчика бронирований
+    /// </summary>
     public class BookingProcessor : BackgroundService
     {
+        /// <summary>
+        /// Экземпляр класса очереди бронирований 
+        /// </summary>
+        private readonly IBookingQueue _bookingIdQueue;
+
+        /// <summary>
+        /// Коллекция бронирований
+        /// </summary>
+        private readonly IBookingRepository _bookingRepository;
+
+        /// <summary>
+        /// Конструктор класса
+        /// </summary>
+        /// <param name="bookingIdQueue"> Экземпляр класса очереди бронирований </param>
+        /// <param name="bookingRepository"> Экземпляр коллекции бронирований </param>
+        public BookingProcessor(IBookingQueue bookingIdQueue, IBookingRepository bookingRepository)
+        {
+            _bookingIdQueue = bookingIdQueue;
+            _bookingRepository = bookingRepository;
+        }
         protected override async Task ExecuteAsync(CancellationToken ct)
         {
             while (!ct.IsCancellationRequested)
             {
-                /*
-                using var scope = _scopeFactory.CreateScope();
-                var repository = scope.ServiceProvider.GetRequiredService<IBookingRepository>();
-                */
-                // Работа с repository
-                await Task.Delay(5000, ct);
+                try
+                {
+                    if (_bookingIdQueue.TryDequeue(out var bookingId))
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(2), ct);
+
+                        var bookingToProcess = await _bookingRepository.GetBookingById(bookingId);
+                        if (bookingToProcess != null && bookingToProcess.Status == BookingStatus.Pending)
+                        {
+                            bookingToProcess.Status = BookingStatus.Confirmed;
+                            bookingToProcess.ProcessedAt = DateTime.UtcNow;
+                            _bookingRepository.SaveChanges();
+                        }
+                    }
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    break;
+                }
+                await Task.Delay(TimeSpan.FromSeconds(2), ct);
             }
         }
     }
