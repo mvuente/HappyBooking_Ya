@@ -6,9 +6,9 @@
     public class InMemoryBookingRepository : IBookingRepository
     {
         /// <summary>
-        /// Хранимый в памяти репозиторий бронирований в виде списка
+        /// Хранимый в памяти репозиторий бронирований в виде потокобезопасного словаря
         /// </summary>
-        private readonly List<Booking> repoInMemory = new List<Booking>();
+        private readonly ConcurrentDictionary<Guid, Booking> repoInMemory = new ConcurrentDictionary<Guid, Booking>();
 
         /// <summary>
         /// Реализация метода получения бронирования по id
@@ -17,8 +17,11 @@
         /// <returns> Завершенная задача с кземпляром класса бронирования </returns>
         public Task<Booking?> GetBookingById(Guid id)
         {
-            var BookingFound = repoInMemory.FirstOrDefault(r => r.Id == id);
-            return Task.FromResult(BookingFound);
+            if (repoInMemory.TryGetValue(id, out var BookingFound))
+            {
+                return Task.FromResult(BookingFound);
+            }
+            return Task.FromResult<Booking?>(null);
         }
 
         /// <summary>
@@ -27,7 +30,7 @@
         /// <returns> Массив бронирований </returns>
         public IEnumerable<Booking> GetBookings()
         {
-            IEnumerable<Booking> query = repoInMemory;
+            IEnumerable<Booking> query = repoInMemory.Values;
 
             return query;
         }
@@ -36,10 +39,10 @@
         /// Реализация метода, удаляющего запись о бронировании
         /// </summary>
         /// <param name="id"> идентификатор бронирования </param>
-        /// <returns> численный результат операции </returns>
-        public int DeleteBooking(Guid id)
+        /// <returns> результат операции </returns>
+        public bool DeleteBooking(Guid id)
         {
-            return repoInMemory.RemoveAll(r => r.Id == id);
+            return repoInMemory.TryRemove(id, out var BookingToRemove);
         }
 
         /// <summary>
@@ -49,20 +52,24 @@
         /// <returns> Завершенная задача с экземпляром класса бронирования </returns>
         public Task<Booking> CreateBooking(Guid eventId)
         {
+            var newBookingGuid = Guid.NewGuid();
+
             var newBooking = new Booking(
-                Guid.NewGuid(),
+                newBookingGuid,
                 eventId,
                 BookingStatus.Pending,
                 DateTime.UtcNow,
                 DateTime.MinValue
                 );
 
+            var booking = repoInMemory.GetOrAdd(newBookingGuid, newBooking);
+
             return Task.FromResult(newBooking);
         }
 
             /// <summary>
             /// Сохранение изменений в репозитории.
-            /// Метод пустой, так как в данной реализации репозиторий находитс в памяти и не требует операций с базой
+            /// Метод пустой, так как в данной реализации репозиторий находится в памяти и не требует операций с базой
             /// </summary>
             public void SaveChanges()
             {

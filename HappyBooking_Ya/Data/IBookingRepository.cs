@@ -34,7 +34,7 @@
         /// Объявление метода, удаляющего запись
         /// </summary>
         /// <param name="id"> идентификатор бронирования </param>
-        /// <returns> численный результат операции </returns>
-        public int DeleteBooking(Guid id);
+        /// <returns> результат операции </returns>
+        public bool DeleteBooking(Guid id);
     }
 }
