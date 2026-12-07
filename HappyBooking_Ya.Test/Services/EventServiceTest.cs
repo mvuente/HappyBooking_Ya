@@ -13,7 +13,7 @@ using System.Net;
 namespace HappyBooking_Ya.UnitTest.Services
 {
     /// <summary>
-    /// Класс юнит-тестов
+    /// Класс юнит-тестов сервиса обработки событий
     /// </summary>
     public class EventServiceTest
     {
@@ -23,17 +23,17 @@ namespace HappyBooking_Ya.UnitTest.Services
         private List<Event> Events;
 
         /// <summary>
-        /// Заглушка репозитория
+        /// Заглушка репозитория событий
         /// </summary>
         private Mock<IEventRepository> MockRepository;
 
         /// <summary>
-        /// Заглушка сервиса
+        /// Заглушка сервиса обработки событий
         /// </summary>
         private Mock<IBookingService> MockService;
 
         /// <summary>
-        /// Тестируемый экземпляр сервиса
+        /// Тестируемый экземпляр сервиса обработки событий
         /// </summary>
         private BasicEventService EventService;
 
@@ -206,7 +206,6 @@ namespace HappyBooking_Ya.UnitTest.Services
 
             Assert.Equal(createdEvent, createdResult);
             MockRepository.Verify(repo => repo.CreateEvent(request), Times.Once);
-
         }
 
         /// <summary>
