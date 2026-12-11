@@ -10,20 +10,20 @@
         /// </summary>
         /// <param name="id">Id события</param>
         /// <returns> Завершенная задача с кземпляром класса бронирования </returns>
-        public Task<Booking?> GetBookingById(Guid id);
+        public Task<BookingInfo?> GetBookingById(Guid id);
 
         /// <summary>
         /// Метод получения массива всех бронирований
         /// </summary>
         /// <returns> Массив бронирований </returns>
-        public IEnumerable<Booking> GetBookings();
+        public IEnumerable<BookingInfo> GetBookings();
 
         /// <summary>
         /// Создание бронирования
         /// </summary>
         /// <param name="EventId"> Идентификатор события для бронирования </param>
         /// <returns> Завершенная задача с экземпляром класса бронирования </returns>
-        public Task<Booking> CreateBooking(Guid EventId);
+        public Task<BookingInfo> CreateBooking(Guid EventId);
 
         /// <summary>
         /// Сохранение изменений в репозитории

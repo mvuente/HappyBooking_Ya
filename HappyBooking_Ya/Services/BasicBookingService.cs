@@ -46,7 +46,7 @@
         /// </summary>
         /// <param name="eventId"> идентификатор события </param>
         /// <returns> экземпляр созданного класса брони </returns>
-        public async Task<Booking> CreateBookingAsync(Guid eventId)
+        public async Task<BookingInfo> CreateBookingAsync(Guid eventId)
         {
             return await bookingRepository.CreateBooking(eventId);
         }

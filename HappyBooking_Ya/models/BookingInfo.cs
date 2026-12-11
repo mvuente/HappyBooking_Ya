@@ -5,7 +5,7 @@ namespace HappyBooking_Ya.models
     /// <summary>
     /// Класс, содержащий данные о бронировании
     /// </summary>
-    public class Booking
+    public class BookingInfo
     {
         /// <summary>
         /// Уникальный идентификатор брони
@@ -41,7 +41,7 @@ namespace HappyBooking_Ya.models
         /// <param name="createdAt"> Дата и время создания брони </param>
         /// <param name="processedAt"> Дата и время обработки брони </param>
         [SetsRequiredMembers]
-        public Booking(Guid id, Guid eventId, BookingStatus status, DateTime createdAt, DateTime? processedAt)
+        public BookingInfo(Guid id, Guid eventId, BookingStatus status, DateTime createdAt, DateTime? processedAt)
         {
             Id = id;
             EventId = eventId;

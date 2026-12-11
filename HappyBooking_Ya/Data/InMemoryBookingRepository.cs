@@ -8,29 +8,29 @@
         /// <summary>
         /// Хранимый в памяти репозиторий бронирований в виде потокобезопасного словаря
         /// </summary>
-        private readonly ConcurrentDictionary<Guid, Booking> repoInMemory = new ConcurrentDictionary<Guid, Booking>();
+        private readonly ConcurrentDictionary<Guid, BookingInfo> repoInMemory = new ConcurrentDictionary<Guid, BookingInfo>();
 
         /// <summary>
         /// Реализация метода получения бронирования по id
         /// </summary>
         /// <param name="id">Id бронирования</param>
         /// <returns> Завершенная задача с кземпляром класса бронирования </returns>
-        public Task<Booking?> GetBookingById(Guid id)
+        public Task<BookingInfo?> GetBookingById(Guid id)
         {
             if (repoInMemory.TryGetValue(id, out var BookingFound))
             {
                 return Task.FromResult(BookingFound);
             }
-            return Task.FromResult<Booking?>(null);
+            return Task.FromResult<BookingInfo?>(null);
         }
 
         /// <summary>
         /// Реализация метода получения массива всех бронирований
         /// </summary>
         /// <returns> Массив бронирований </returns>
-        public IEnumerable<Booking> GetBookings()
+        public IEnumerable<BookingInfo> GetBookings()
         {
-            IEnumerable<Booking> query = repoInMemory.Values;
+            IEnumerable<BookingInfo> query = repoInMemory.Values;
 
             return query;
         }
@@ -50,11 +50,11 @@
         /// </summary>
         /// <param name="eventId"> Идентификатор события для бронирования </param>
         /// <returns> Завершенная задача с экземпляром класса бронирования </returns>
-        public Task<Booking> CreateBooking(Guid eventId)
+        public Task<BookingInfo> CreateBooking(Guid eventId)
         {
             var newBookingGuid = Guid.NewGuid();
 
-            var newBooking = new Booking(
+            var newBooking = new BookingInfo(
                 newBookingGuid,
                 eventId,
                 BookingStatus.Pending,

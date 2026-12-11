@@ -20,7 +20,7 @@ namespace HappyBooking_Ya.Test.Services
         /// <summary>
         /// Массив бронирований для тестов
         /// </summary>
-        private ConcurrentDictionary<Guid, Booking> Bookings;
+        private ConcurrentDictionary<Guid, BookingInfo> Bookings;
 
         /// <summary>
         /// Массив событий для тестов
@@ -67,7 +67,7 @@ namespace HappyBooking_Ya.Test.Services
         [Fact]
         public async void BookExistingEventTest()
         {
-            Booking createdBooking = new Booking(
+            BookingInfo createdBooking = new BookingInfo(
                 Guid.NewGuid(),
                 EventExistId,
                 BookingStatus.Pending,
@@ -79,6 +79,7 @@ namespace HappyBooking_Ya.Test.Services
             var createdResult = await BookingService.CreateBookingAsync(EventExistId);
 
             Assert.Equal(createdBooking, createdResult);
+            Assert.Equal(BookingStatus.Pending, createdResult.Status);
             MockRepositoryBookings.Verify(repo => repo.CreateBooking(EventExistId), Times.Once);
         }
         /*
