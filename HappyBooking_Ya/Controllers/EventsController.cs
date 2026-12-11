@@ -1,24 +1,41 @@
 ﻿namespace HappyBooking_Ya.Controllers
 {
     /// <summary>
-    /// Класс контроллер приложения
+    /// Класс контроллер обработки событий
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     public class EventsController : ControllerBase
     {
         /// <summary>
-        /// Экземпляр класса сервиса приложения
+        /// Экземпляр класса сервиса обработки событий
         /// </summary>
         private readonly IEventService _eventService;
 
         /// <summary>
+        /// Экземпляр класса сервиса обработки бронирований
+        /// </summary>
+        private readonly IBookingService _bookingService;
+
+        /// <summary>
+        /// Экземпляр класса очереди бронирований
+        /// </summary>
+        private readonly IBookingQueue _bookingIdQueue;
+
+        /// <summary>
         /// Конструктор контроллера
         /// </summary>
-        /// <param name="eventService"> Экземпляр класса сервиса приложения </param>
-        public EventsController(IEventService eventService)
+        /// <param name="eventService"> Экземпляр класса сервиса событий </param>
+        /// <param name="bookingService"> Экземпляр класса сервиса обработки бронирований </param>
+        /// <param name="bookingIdQueue"> Экземпляр класса очереди бронирований </param>
+        public EventsController(
+            IEventService eventService,
+            IBookingService bookingService,
+            IBookingQueue bookingIdQueue)
         {
             _eventService = eventService;
+            _bookingService = bookingService;
+            _bookingIdQueue = bookingIdQueue;
         }
 
         /// <summary>
@@ -58,7 +75,7 @@
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status404NotFound)]
         [Produces("application/json")]
         [HttpGet("{id}")]
-        public ActionResult<ApiResult<EventResponse>> Get(int id)
+        public ActionResult<ApiResult<EventResponse>> Get(Guid id)
         {
             var eventFound = _eventService.GetEvent(id);
      
@@ -103,7 +120,7 @@
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status204NoContent)]
         [HttpPut("{id}")]
-        public ActionResult<ApiBaseResult> Put(int id, [FromBody] EventDTO updatedEventDTO)
+        public ActionResult<ApiBaseResult> Put(Guid id, [FromBody] EventDTO updatedEventDTO)
         {
             _eventService.ReplaceEvent(id, updatedEventDTO);
       
@@ -118,10 +135,42 @@
         [HttpDelete("{id}")]
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status404NotFound)]
-        public ActionResult<ApiBaseResult> Delete(int id)
+        public ActionResult<ApiBaseResult> Delete(Guid id)
         {    
                 _eventService.DeleteEvent(id);
                 return new NoContentResult();       
+        }
+
+        /// <summary>
+        /// Метод создает бронирование для события
+        /// </summary>
+        /// <param name="id"> Идентификатор события </param>
+        /// <param name="ct"> ТОкен отмены </param>
+        /// <returns> JSON структура с деталями ответа </returns>
+        [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status202Accepted)]
+        [Produces("application/json")]
+        [HttpPost("{id}/book")]
+        public async Task<ActionResult<ApiResult<BookingResponse>>> BookEventAsync(Guid id, CancellationToken ct)
+        {
+            var createdBooking = await _bookingService.CreateBookingAsync(id, ct);
+
+            _bookingIdQueue.Enqueue(createdBooking.Id);
+
+            var location = Url.Action(
+                action: nameof(BookEventAsync),
+                values: new { id = createdBooking.Id }
+            ) ?? string.Empty;
+
+            HttpContext.Response.Headers[HeaderNames.Location] = location;
+            
+            return new ObjectResult(new ApiResult<BookingResponse>
+            {
+                Data = createdBooking,
+                Success = true,
+                StatusCode = HttpStatusCode.Accepted,
+                Message = "Создано бронирование для события с заданным id"
+            });
         }
     }
 }
