@@ -24,7 +24,7 @@ namespace HappyBooking_Ya.Workers
         /// <summary>
         /// Реализация метода извлечения бронирования из очереди
         /// </summary>
-        /// <param name="bookingProcessed"> Id бронирования, извлекаемого из очереди </param>
+        /// <param name="bookingIdProcessed"> Id бронирования, извлекаемого из очереди </param>
         /// <returns> Id извлеченного бронирования </returns>
         public bool TryDequeue(out Guid bookingIdProcessed)
         {

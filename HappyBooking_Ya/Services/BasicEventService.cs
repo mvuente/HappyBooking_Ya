@@ -14,8 +14,7 @@
         /// Конструктор класса
         /// </summary>
         /// <param name="_eventRepository">  Экземпляр репозитория </param>
-        /// <param name="_bookingService">  Экземпляр сервиса бронирований </param>
-        public BasicEventService(IEventRepository _eventRepository)//, IBookingService _bookingService)
+        public BasicEventService(IEventRepository _eventRepository)
         {
             eventRepository = _eventRepository;
             //bookingService = _bookingService;

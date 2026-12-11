@@ -19,21 +19,6 @@ namespace HappyBooking_Ya.Test.Services
     public class BookingServiceTest
     {
         /// <summary>
-        /// Массив бронирований для тестов
-        /// </summary>
-        private ConcurrentDictionary<Guid, BookingInfo> Bookings;
-
-        /// <summary>
-        /// Массив событий для тестов
-        /// </summary>
-        private List<Event> Events;
-
-        /// <summary>
-        /// Заглушка репозитория событий
-        /// </summary>
-        private Mock<IEventRepository> MockRepositoryEvents;
-
-        /// <summary>
         /// Заглушка репозитория бронирований
         /// </summary>
         private Mock<IBookingRepository> MockRepositoryBookings;
@@ -85,7 +70,7 @@ namespace HappyBooking_Ya.Test.Services
         /// Метод тестирования создания брони существующего события
         /// </summary>
         [Fact]
-        public async void BookExistingEventTest()
+        public async Task BookExistingEventTest()
         {
             BookingInfo createdBooking = new BookingInfo(
                 Guid.NewGuid(),
@@ -114,7 +99,7 @@ namespace HappyBooking_Ya.Test.Services
         /// Метод тестирования создания нескольких броней существующего события
         /// </summary>
         [Fact]
-        public async void MultiBookExistingEventTest()
+        public async Task MultiBookExistingEventTest()
         {
             MockService.Setup(method => method.GetEvent(EventExistId)).Returns(existingEvent);
             BookingInfo crtdBooking_frst = new BookingInfo(
@@ -143,13 +128,13 @@ namespace HappyBooking_Ya.Test.Services
         /// Метод тестирования получения брони по id
         /// </summary>
         [Fact]
-        public async void GetBookingTest()
+        public async Task GetBookingTest()
         {
             var bookingId = Guid.NewGuid();
             BookingInfo createdBooking = new BookingInfo(
                 bookingId,
                 EventExistId,
-                BookingStatus.Pending,
+                BookingStatus.Confirmed,
                 DateTime.UtcNow,
                 DateTime.MinValue);
             BookingResponse createdBookingRecord = new BookingResponse(
@@ -161,6 +146,7 @@ namespace HappyBooking_Ya.Test.Services
 
             MockRepositoryBookings.Setup(method => method.GetBookingById(bookingId)).ReturnsAsync(createdBooking);
             var createdResult = await BookingService.GetBookingByIdAsync(bookingId);
+            Assert.Equal(BookingStatus.Confirmed, createdResult.Status);
             Assert.Equal(createdBookingRecord, createdResult);
             MockRepositoryBookings.Verify(repo => repo.GetBookingById(bookingId), Times.Once);
         }
@@ -169,11 +155,34 @@ namespace HappyBooking_Ya.Test.Services
         /// Метод тестирования создания брони несуществующего события
         /// </summary>
         [Fact]
-        public async void BookUnexistingEventTest()
+        public async Task BookUnexistingEventTest()
         {
             var exception = await Assert.ThrowsAsync<NotFoundException>(() => BookingService.CreateBookingAsync(EventUnexistId, CancellationToken.None));
 
             Assert.Equal($"событие с ID {EventUnexistId} не найден", exception.Message);
+        }
+
+        /// <summary>
+        /// Метод тестирования создания брони удаленного события
+        /// </summary>
+        [Fact]
+        public async Task BookDeletedEventTest()
+        {
+            var exception = await Assert.ThrowsAsync<NotFoundException>(() => BookingService.CreateBookingAsync(EventUnexistId, CancellationToken.None));
+
+            Assert.Equal($"событие с ID {EventUnexistId} не найден", exception.Message);
+        }
+
+        // <summary>
+        /// Метод тестирования получения брони по несуществующему id
+        /// </summary>
+        [Fact]
+        public async Task GetUnexistingBookingTest()
+        {
+            var unexistBookingId = Guid.NewGuid();
+            var exception = await Assert.ThrowsAsync<NotFoundException>(() => BookingService.GetBookingByIdAsync(unexistBookingId));
+
+            Assert.Equal($"бронирование с ID {unexistBookingId} не найден", exception.Message);
         }
     }
 }

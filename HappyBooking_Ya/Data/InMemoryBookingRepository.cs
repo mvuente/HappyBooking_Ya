@@ -15,14 +15,9 @@
         /// </summary>
         /// <param name="id">Id бронирования</param>
         /// <returns> Завершенная задача с кземпляром класса бронирования </returns>
-        public Task<BookingInfo?> GetBookingById(Guid id)
-        {
-            if (repoInMemory.TryGetValue(id, out var BookingFound))
-            {
-                return Task.FromResult(BookingFound);
-            }
-            return Task.FromResult<BookingInfo?>(null);
-        }
+        public Task<BookingInfo?> GetBookingById(Guid id) =>
+            Task.FromResult(
+                repoInMemory.TryGetValue(id, out var BookingFound) ? BookingFound : null);
 
         /// <summary>
         /// Реализация метода получения массива всех бронирований

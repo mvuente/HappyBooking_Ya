@@ -25,6 +25,12 @@
             _bookingIdQueue = bookingIdQueue;
             _bookingRepository = bookingRepository;
         }
+
+        /// <summary>
+        /// Основной метод воркера
+        /// </summary>
+        /// <param name="ct"> Токен отмены </param>
+        /// <returns> Экземпляр выполняемой работы </returns>
         protected override async Task ExecuteAsync(CancellationToken ct)
         {
             while (!ct.IsCancellationRequested)

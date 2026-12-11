@@ -1,6 +1,6 @@
 ﻿namespace HappyBooking_Ya.DTOs
 {
-    // <summary>
+    /// <summary>
     /// DTO для ответа на запрос получения бронирования по id
     /// </summary>
     /// <param name="Id"> Идентификатор бронирования </param>

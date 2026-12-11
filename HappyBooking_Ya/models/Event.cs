@@ -41,7 +41,7 @@ namespace HappyBooking_Ya.models
         /// <param name="startAt"> Дата и время начала события </param>
         /// <param name="endAt"> Дата и время окончания события </param>
         [SetsRequiredMembers]
-        public Event(Guid id, string title, string description, DateTime startAt, DateTime endAt)
+        public Event(Guid id, string title, string? description, DateTime startAt, DateTime endAt)
         {
             Id = id;
             Title = title;

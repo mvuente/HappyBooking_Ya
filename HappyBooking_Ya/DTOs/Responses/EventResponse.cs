@@ -11,7 +11,7 @@
     public record EventResponse(
         Guid Id,       
         string Title,        
-        string Description,
+        string? Description,
         DateTime StartAt,
         DateTime EndAt)
     {

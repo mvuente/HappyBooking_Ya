@@ -145,6 +145,7 @@
         /// Метод создает бронирование для события
         /// </summary>
         /// <param name="id"> Идентификатор события </param>
+        /// <param name="ct"> ТОкен отмены </param>
         /// <returns> JSON структура с деталями ответа </returns>
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status202Accepted)]
