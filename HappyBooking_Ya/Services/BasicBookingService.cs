@@ -11,12 +11,19 @@
         private readonly IBookingRepository bookingRepository;
 
         /// <summary>
+        /// Сервис обработки событий
+        /// </summary>
+        private readonly IEventService eventService;
+
+        /// <summary>
         /// Конструктор класса
         /// </summary>
         /// <param name="_bookingRepository">  Экземпляр репозитория бронирований</param>
-        public BasicBookingService(IBookingRepository _bookingRepository)
+        /// <param name="_eventService">  Экземпляр класса обработки событий</param>
+        public BasicBookingService(IBookingRepository _bookingRepository, IEventService _eventService)
         {
             bookingRepository = _bookingRepository;
+            eventService = _eventService;
         }
 
         /// <summary>
@@ -45,10 +52,27 @@
         /// Реализация метода, создающего бронь для указанного события
         /// </summary>
         /// <param name="eventId"> идентификатор события </param>
-        /// <returns> экземпляр созданного класса брони </returns>
-        public async Task<BookingInfo> CreateBookingAsync(Guid eventId)
+        /// <param name="ct"> токен отмены </param>
+        /// <returns> неизменяемый экземпляр созданного класса брони </returns>
+        public async Task<BookingResponse> CreateBookingAsync(Guid eventId, CancellationToken ct)
         {
-            return await bookingRepository.CreateBooking(eventId);
+            ct.ThrowIfCancellationRequested();
+
+            var eventToBook = eventService.GetEvent(eventId);
+
+            if (eventToBook == null)
+            {
+                throw new NotFoundException("событие", eventId);
+            }
+
+            var createdBooking = await bookingRepository.CreateBooking(eventId);
+
+            return new BookingResponse(
+                createdBooking.Id,
+                createdBooking.EventId,
+                createdBooking.Status,
+                createdBooking.CreatedAt,
+                createdBooking.ProcessedAt);
         }
     }
 }

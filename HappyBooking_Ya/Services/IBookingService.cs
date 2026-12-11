@@ -16,7 +16,8 @@
         /// Объявление метода, создающего бронь для указанного события
         /// </summary>
         /// <param name="eventId"> идентификатор события </param>
-        /// <returns> экземпляр созданного класса брони </returns>
-        public Task<BookingInfo> CreateBookingAsync(Guid eventId);
+        /// <param name="ct"> токен отмены </param>
+        /// <returns> неизменяемый экземпляр созданного класса брони </returns>
+        public Task<BookingResponse> CreateBookingAsync(Guid eventId, CancellationToken ct);
     }
 }

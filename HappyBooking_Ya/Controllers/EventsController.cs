@@ -8,9 +8,14 @@
     public class EventsController : ControllerBase
     {
         /// <summary>
-        /// Экземпляр класса сервиса приложения
+        /// Экземпляр класса сервиса обработки событий
         /// </summary>
         private readonly IEventService _eventService;
+
+        /// <summary>
+        /// Экземпляр класса сервиса обработки бронирований
+        /// </summary>
+        private readonly IBookingService _bookingService;
 
         /// <summary>
         /// Экземпляр класса очереди бронирований
@@ -21,12 +26,15 @@
         /// Конструктор контроллера
         /// </summary>
         /// <param name="eventService"> Экземпляр класса сервиса событий </param>
+        /// <param name="bookingService"> Экземпляр класса сервиса обработки бронирований </param>
         /// <param name="bookingIdQueue"> Экземпляр класса очереди бронирований </param>
         public EventsController(
             IEventService eventService,
+            IBookingService bookingService,
             IBookingQueue bookingIdQueue)
         {
             _eventService = eventService;
+            _bookingService = bookingService;
             _bookingIdQueue = bookingIdQueue;
         }
 
@@ -144,7 +152,7 @@
         [HttpPost("{id}/book")]
         public async Task<ActionResult<ApiResult<BookingResponse>>> BookEventAsync(Guid id, CancellationToken ct)
         {
-            var createdBooking = await _eventService.BookEventAsync(id, ct);
+            var createdBooking = await _bookingService.CreateBookingAsync(id, ct);
 
             _bookingIdQueue.Enqueue(createdBooking.Id);
 

@@ -28,11 +28,6 @@ namespace HappyBooking_Ya.UnitTest.Services
         private Mock<IEventRepository> MockRepository;
 
         /// <summary>
-        /// Заглушка сервиса обработки событий
-        /// </summary>
-        private Mock<IBookingService> MockService;
-
-        /// <summary>
         /// Тестируемый экземпляр сервиса обработки событий
         /// </summary>
         private BasicEventService EventService;
@@ -104,8 +99,7 @@ namespace HappyBooking_Ya.UnitTest.Services
         public EventServiceTest()
         {
             MockRepository = new Mock<IEventRepository>();
-            MockService = new Mock<IBookingService>();
-            EventService = new BasicEventService(MockRepository.Object, MockService.Object);
+            EventService = new BasicEventService(MockRepository.Object);
             Filter = new EventFilter();
             Start1 = DateTime.UtcNow.AddDays(1);
             Start2 = DateTime.UtcNow.AddDays(2);
