@@ -82,15 +82,35 @@ namespace HappyBooking_Ya.Test.Services
             Assert.Equal(BookingStatus.Pending, createdResult.Status);
             MockRepositoryBookings.Verify(repo => repo.CreateBooking(EventExistId), Times.Once);
         }
-        /*
-                /// <summary>
-                /// Метод тестирования создания нескольких броней существующего события
-                /// </summary>
-                [Fact]
-                public void MultiBookExistingEventTest()
-                {
-                }
+        
+        /// <summary>
+        /// Метод тестирования создания нескольких броней существующего события
+        /// </summary>
+        [Fact]
+        public async void MultiBookExistingEventTest()
+        {
+            BookingInfo crtdBooking_frst = new BookingInfo(
+                Guid.NewGuid(),
+                EventExistId,
+                BookingStatus.Pending,
+                DateTime.UtcNow,
+                DateTime.MinValue);
+            MockRepositoryBookings.Setup(method => method.CreateBooking(EventExistId)).ReturnsAsync(crtdBooking_frst);
+            var crtdResult_frst = await BookingService.CreateBookingAsync(EventExistId);
+            Assert.NotEqual(Guid.Empty, crtdResult_frst.Id);
 
+            BookingInfo crtdBooking_scnd = new BookingInfo(
+                Guid.NewGuid(),
+                EventExistId,
+                BookingStatus.Pending,
+                DateTime.UtcNow,
+                DateTime.MinValue);           
+            MockRepositoryBookings.Setup(method => method.CreateBooking(EventExistId)).ReturnsAsync(crtdBooking_scnd);
+            var crtdResult_scnd = await BookingService.CreateBookingAsync(EventExistId);
+            Assert.NotEqual(Guid.Empty, crtdResult_scnd.Id);
+            Assert.NotEqual(crtdResult_frst.Id, crtdResult_scnd.Id);
+        }
+        /*
                 /// <summary>
                 /// Метод тестирования получения брони по id
                 /// </summary>
