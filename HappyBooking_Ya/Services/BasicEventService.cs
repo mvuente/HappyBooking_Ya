@@ -59,7 +59,7 @@
             int pageSize = 10)
         {
             ValidatePageParameters(page, pageSize);
-            
+
             var query = eventRepository.GetEvents();
             EventFilter filter = new EventFilter();
             query = filter.FilterByTitle(query, title);
@@ -115,7 +115,7 @@
             {
                 throw new NotFoundException("событие", id);
             }
-            
+
             eventToUpdate.Title = eventDTO.Title;
             eventToUpdate.Description = eventDTO.Description;
             eventToUpdate.StartAt = eventDTO.StartAt;
@@ -124,6 +124,6 @@
             eventRepository.SaveChanges();
         }
 
-        
+
     }
 }

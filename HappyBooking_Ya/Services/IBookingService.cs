@@ -10,7 +10,7 @@
         /// </summary>
         /// <param name="bookingId"> идентификатор брони </param>
         /// <returns> Неизменяемый экземпляр бронирования с заданным id </returns>
-        public Task<BookingResponse>  GetBookingByIdAsync(Guid bookingId);
+        public Task<BookingResponse> GetBookingByIdAsync(Guid bookingId);
 
         /// <summary>
         /// Объявление метода, создающего бронь для указанного события

@@ -94,7 +94,7 @@ namespace HappyBooking_Ya.Test.Services
             Assert.Equal(BookingStatus.Pending, createdResult.Status);
             MockRepositoryBookings.Verify(repo => repo.CreateBooking(EventExistId), Times.Once);
         }
-        
+
         /// <summary>
         /// Метод тестирования создания нескольких броней существующего события
         /// </summary>
@@ -117,13 +117,13 @@ namespace HappyBooking_Ya.Test.Services
                 EventExistId,
                 BookingStatus.Pending,
                 DateTime.UtcNow,
-                DateTime.MinValue);           
+                DateTime.MinValue);
             MockRepositoryBookings.Setup(method => method.CreateBooking(EventExistId)).ReturnsAsync(crtdBooking_scnd);
             var crtdResult_scnd = await BookingService.CreateBookingAsync(EventExistId, CancellationToken.None);
             Assert.NotEqual(Guid.Empty, crtdResult_scnd.Id);
             Assert.NotEqual(crtdResult_frst.Id, crtdResult_scnd.Id);
         }
-        
+
         /// <summary>
         /// Метод тестирования получения брони по id
         /// </summary>

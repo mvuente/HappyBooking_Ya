@@ -91,7 +91,7 @@ namespace HappyBooking_Ya.UnitTest.Services
         /// Параметр тестов - идентификатор несуществующего события
         /// </summary>
         private Guid UnexistingGuid;
-        
+
 
         /// <summary>
         /// Конструктор класса
@@ -106,7 +106,7 @@ namespace HappyBooking_Ya.UnitTest.Services
             Start3 = DateTime.UtcNow.AddDays(4);
             End1 = DateTime.UtcNow.AddDays(3);
             End2 = DateTime.UtcNow.AddDays(4);
-            End3 = DateTime.UtcNow.AddDays(6); 
+            End3 = DateTime.UtcNow.AddDays(6);
             EventId1 = Guid.NewGuid();
             EventId2 = Guid.NewGuid();
             EventId3 = Guid.NewGuid();
@@ -162,7 +162,7 @@ namespace HappyBooking_Ya.UnitTest.Services
         /// </summary>
         [Fact]
         public void GetAllEventsTest()
-        {          
+        {
             MockRepository.Setup(method => method.GetEvents()).Returns(Events);
 
             var pagedResult = EventService.GetAllEvents();
@@ -181,19 +181,21 @@ namespace HappyBooking_Ya.UnitTest.Services
             var startAt3 = DateTime.UtcNow.AddDays(2);
             var endAt3 = DateTime.UtcNow.AddDays(4);
 
-            EventDTO request = new EventDTO {
+            EventDTO request = new EventDTO
+            {
                 Title = "newEvent",
                 Description = "CreatedFromTest",
                 StartAt = startAt3,
-                EndAt = endAt3 };
+                EndAt = endAt3
+            };
 
-            Event createdEvent = new Event (
+            Event createdEvent = new Event(
                 EventId3,
                 "newEvent",
                 "CreatedFromTest",
                 startAt3,
                 endAt3);
-                
+
             MockRepository.Setup(method => method.CreateEvent(request)).Returns(createdEvent);
 
             var createdResult = EventService.CreateEvent(request);
@@ -232,10 +234,10 @@ namespace HappyBooking_Ya.UnitTest.Services
 
             MockRepository.Setup(method => method.GetEventById(EventId2)).Returns(foundEvent);
             EventService.ReplaceEvent(EventId2, RequestUpdate);
-  
+
             MockRepository.Verify(repo => repo.GetEventById(EventId2), Times.Once);
             Assert.Equal("updatedEvent", foundEvent.Title);
-            Assert.Equal("CreatedFromTest", foundEvent.Description);    
+            Assert.Equal("CreatedFromTest", foundEvent.Description);
         }
 
         /// <summary>
@@ -250,7 +252,7 @@ namespace HappyBooking_Ya.UnitTest.Services
             var stringDoesntExist = "gost";
             string? emptyTitle = null;
 
-            var result = Filter.FilterByTitle(Events, stringExist).ToList(); 
+            var result = Filter.FilterByTitle(Events, stringExist).ToList();
 
             Assert.All(expectedResult, title => Assert.Contains(result, r => r.Title == title));
             Assert.DoesNotContain(notExpectedResult, result.Select(Event => Event.Title));
@@ -269,7 +271,7 @@ namespace HappyBooking_Ya.UnitTest.Services
         public void FilterStartDateEventTest()
         {
             var notExpectedResult = new List<DateTime> { Start1, Start2 };
-            var expectedResult = new List<DateTime>  { Start3 };
+            var expectedResult = new List<DateTime> { Start3 };
             var dateForCorrectRequest = DateTime.UtcNow.AddDays(3);
             var dateForUncorrectRequest = DateTime.UtcNow.AddDays(10);
             DateTime? emptyDate = null;
@@ -351,7 +353,7 @@ namespace HappyBooking_Ya.UnitTest.Services
         {
             var exception = Assert.Throws<NotFoundException>(() => EventService.GetEvent(UnexistingGuid));
 
-            Assert.Equal($"событие с ID {UnexistingGuid} не найден", exception.Message); 
+            Assert.Equal($"событие с ID {UnexistingGuid} не найден", exception.Message);
         }
 
         /// <summary>
@@ -360,7 +362,7 @@ namespace HappyBooking_Ya.UnitTest.Services
         [Fact]
         public void IncorrectIdUpdateExceptionTest()
         {
-            
+
             var exception = Assert.Throws<NotFoundException>(() => EventService.ReplaceEvent(UnexistingGuid, RequestUpdate));
 
             Assert.Equal($"событие с ID {UnexistingGuid} не найден", exception.Message);
@@ -382,7 +384,7 @@ namespace HappyBooking_Ya.UnitTest.Services
         /// </summary>
         [Fact]
         public void InvalidPageParamsExceptionTest()
-        {            
+        {
             var exception = Assert.Throws<FluentValidation.ValidationException>(() => EventService.GetAllEvents(null, null, null, 0, 10));
             exception = Assert.Throws<FluentValidation.ValidationException>(() => EventService.GetAllEvents(null, null, null, 1, -10));
         }
@@ -403,7 +405,7 @@ namespace HappyBooking_Ya.UnitTest.Services
             var dateValidator = new EventValidator();
             var result = dateValidator.TestValidate(eventDTO);
             Assert.False(result.IsValid == true);
-            result.ShouldHaveValidationErrorFor(x => x.StartAt);   
+            result.ShouldHaveValidationErrorFor(x => x.StartAt);
         }
     }
 }

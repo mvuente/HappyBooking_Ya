@@ -29,7 +29,7 @@
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status404NotFound)]
         [Produces("application/json")]
-        [HttpGet("{id}")]
+        [HttpGet("{id}", Name = nameof(Get))]
         public async Task<ActionResult<ApiResult<BookingResponse>>> Get(Guid id)
         {
             var bookingFound = await _bookingService.GetBookingByIdAsync(id);

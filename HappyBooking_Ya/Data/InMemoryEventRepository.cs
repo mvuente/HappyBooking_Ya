@@ -9,7 +9,7 @@
         /// Хранимый в памяти репозиторий в виде списка
         /// </summary>
         private readonly List<Event> repoInMemory = new List<Event>();
-        
+
         /// <summary>
         /// Реализация метода получения события по id
         /// </summary>

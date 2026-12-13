@@ -30,6 +30,6 @@ namespace HappyBooking_Ya.Workers
         {
             return _bookingIdQueue.TryDequeue(out bookingIdProcessed);
         }
-        
+
     }
 }
