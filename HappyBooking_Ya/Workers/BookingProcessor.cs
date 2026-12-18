@@ -16,6 +16,11 @@
         private readonly IBookingRepository _bookingRepository;
 
         /// <summary>
+        /// Коллекция событий
+        /// </summary>
+        private readonly IEventRepository _eventRepository;
+
+        /// <summary>
         /// Экземпляр логгера
         /// </summary>
         private readonly ILogger<BookingProcessor> _logger;
@@ -25,11 +30,16 @@
         /// </summary>
         /// <param name="bookingIdQueue"> Экземпляр класса очереди бронирований </param>
         /// <param name="bookingRepository"> Экземпляр коллекции бронирований </param>
+        /// <param name="eventRepository"> Экземпляр коллекции событий </param>
         /// <param name="logger"> Экземпляр логгера </param>
-        public BookingProcessor(IBookingQueue bookingIdQueue, IBookingRepository bookingRepository, ILogger<BookingProcessor> logger)
+        public BookingProcessor(IBookingQueue bookingIdQueue,
+                                IBookingRepository bookingRepository,
+                                IEventRepository eventRepository,
+                                ILogger<BookingProcessor> logger)
         {
             _bookingIdQueue = bookingIdQueue;
             _bookingRepository = bookingRepository;
+            _eventRepository = eventRepository;
             _logger = logger;
         }
 
@@ -49,11 +59,12 @@
                         await Task.Delay(TimeSpan.FromSeconds(2), ct);
 
                         var bookingToProcess = await _bookingRepository.GetBookingById(bookingId);
-                        if (bookingToProcess != null && bookingToProcess.Status != BookingStatus.Rejected)
+
+                        if (bookingToProcess != null && bookingToProcess.Status == BookingStatus.Pending)
                         {
                             var oldBookingStatus = bookingToProcess.Status;
-
-                            bookingToProcess.Status = oldBookingStatus == BookingStatus.Pending ? BookingStatus.Confirmed : BookingStatus.Rejected;
+                            var eventToBook = _eventRepository.GetEventById(bookingToProcess.EventId);
+                            bookingToProcess.Status = eventToBook == null ? BookingStatus.Rejected : BookingStatus.Confirmed;   
                             bookingToProcess.ProcessedAt = DateTime.UtcNow;
                             _logger.LogInformation(
                                 "Booking {BookingId} status changed from {OldStatus} to {NewStatus}",
