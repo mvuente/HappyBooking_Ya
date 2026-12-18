@@ -17,6 +17,9 @@
     /// </summary>
     public class ApiResult : ApiBaseResult { }
 
+    /// <summary>
+    /// Базовый класс, определяющий единую структуру метаданных для всех ответов API.
+    /// </summary>
     public class ApiBaseResult
     {
         /// <summary>

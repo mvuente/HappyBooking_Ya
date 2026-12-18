@@ -99,18 +99,18 @@
         /// <returns> код ошибки </returns>
         private static int MapStatusCode(Exception ex)
             => ex switch
-        {
-            FluentValidation.ValidationException ve => StatusCodes.Status400BadRequest,
-            NotFoundException nfe => StatusCodes.Status404NotFound,
-            _ => StatusCodes.Status500InternalServerError
-        };
+            {
+                FluentValidation.ValidationException ve => StatusCodes.Status400BadRequest,
+                NotFoundException nfe => StatusCodes.Status404NotFound,
+                _ => StatusCodes.Status500InternalServerError
+            };
 
-        private static string GetTitle(Exception ex) 
+        private static string GetTitle(Exception ex)
             => ex switch
-        {
-            NotFoundException => "Ресурс не найден",
-            FluentValidation.ValidationException => "Ошибка валидации",
-            _ => "Внутренняя ошибка сервера"
-        };
+            {
+                NotFoundException => "Ресурс не найден",
+                FluentValidation.ValidationException => "Ошибка валидации",
+                _ => "Внутренняя ошибка сервера"
+            };
     }
 }

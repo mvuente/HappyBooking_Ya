@@ -5,8 +5,12 @@ using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -14,7 +18,7 @@ builder.Services.AddSwaggerGen(options =>
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     options.IncludeXmlComments(xmlPath);
-}); 
+});
 
 builder.Services.AddFluentValidationAutoValidation()       //Подключен Fluent validator
                .AddFluentValidationClientsideAdapters()
@@ -29,7 +33,6 @@ builder.Services.AddHostedService<BookingProcessor>();
 
 var app = builder.Build();
 
-//app.UseExceptionHandler();
 app.UseMiddleware<GlobalExceptionsHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())

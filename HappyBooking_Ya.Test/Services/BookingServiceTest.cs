@@ -4,12 +4,7 @@ using HappyBooking_Ya.Enums;
 using HappyBooking_Ya.Exceptions;
 using HappyBooking_Ya.models;
 using HappyBooking_Ya.Services;
-using Microsoft.Extensions.Logging;
 using Moq;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Text;
 
 namespace HappyBooking_Ya.Test.Services
 {
@@ -77,7 +72,7 @@ namespace HappyBooking_Ya.Test.Services
                 EventExistId,
                 BookingStatus.Pending,
                 DateTime.UtcNow,
-                DateTime.MinValue);
+                null);
             BookingResponse createdBookingRecord = new BookingResponse(
                 createdBooking.Id,
                 createdBooking.EventId,
@@ -94,7 +89,7 @@ namespace HappyBooking_Ya.Test.Services
             Assert.Equal(BookingStatus.Pending, createdResult.Status);
             MockRepositoryBookings.Verify(repo => repo.CreateBooking(EventExistId), Times.Once);
         }
-        
+
         /// <summary>
         /// Метод тестирования создания нескольких броней существующего события
         /// </summary>
@@ -102,28 +97,23 @@ namespace HappyBooking_Ya.Test.Services
         public async Task MultiBookExistingEventTest()
         {
             MockService.Setup(method => method.GetEvent(EventExistId)).Returns(existingEvent);
-            BookingInfo crtdBooking_frst = new BookingInfo(
-                Guid.NewGuid(),
-                EventExistId,
-                BookingStatus.Pending,
-                DateTime.UtcNow,
-                DateTime.MinValue);
-            MockRepositoryBookings.Setup(method => method.CreateBooking(EventExistId)).ReturnsAsync(crtdBooking_frst);
+            MockRepositoryBookings.Setup(method => method.CreateBooking(EventExistId))
+                .ReturnsAsync((Guid id) => new BookingInfo(
+                    Guid.NewGuid(),
+                    EventExistId,
+                    BookingStatus.Pending,
+                    DateTime.UtcNow,
+                    null));
+
             var crtdResult_frst = await BookingService.CreateBookingAsync(EventExistId, CancellationToken.None);
             Assert.NotEqual(Guid.Empty, crtdResult_frst.Id);
-
-            BookingInfo crtdBooking_scnd = new BookingInfo(
-                Guid.NewGuid(),
-                EventExistId,
-                BookingStatus.Pending,
-                DateTime.UtcNow,
-                DateTime.MinValue);           
-            MockRepositoryBookings.Setup(method => method.CreateBooking(EventExistId)).ReturnsAsync(crtdBooking_scnd);
             var crtdResult_scnd = await BookingService.CreateBookingAsync(EventExistId, CancellationToken.None);
             Assert.NotEqual(Guid.Empty, crtdResult_scnd.Id);
             Assert.NotEqual(crtdResult_frst.Id, crtdResult_scnd.Id);
+            MockRepositoryBookings.Verify(repo => repo.CreateBooking(EventExistId), Times.Exactly(2));
+
         }
-        
+
         /// <summary>
         /// Метод тестирования получения брони по id
         /// </summary>
@@ -132,11 +122,11 @@ namespace HappyBooking_Ya.Test.Services
         {
             var bookingId = Guid.NewGuid();
             BookingInfo createdBooking = new BookingInfo(
-                bookingId,
+                                                                                bookingId,
                 EventExistId,
                 BookingStatus.Confirmed,
                 DateTime.UtcNow,
-                DateTime.MinValue);
+                null);
             BookingResponse createdBookingRecord = new BookingResponse(
                 createdBooking.Id,
                 createdBooking.EventId,
@@ -157,6 +147,7 @@ namespace HappyBooking_Ya.Test.Services
         [Fact]
         public async Task BookUnexistingEventTest()
         {
+            MockService.Setup(method => method.GetEvent(EventUnexistId)).Throws(new NotFoundException("событие", EventUnexistId));
             var exception = await Assert.ThrowsAsync<NotFoundException>(() => BookingService.CreateBookingAsync(EventUnexistId, CancellationToken.None));
 
             Assert.Equal($"событие с ID {EventUnexistId} не найден", exception.Message);
@@ -168,9 +159,20 @@ namespace HappyBooking_Ya.Test.Services
         [Fact]
         public async Task BookDeletedEventTest()
         {
-            var exception = await Assert.ThrowsAsync<NotFoundException>(() => BookingService.CreateBookingAsync(EventUnexistId, CancellationToken.None));
+            var inMemoryEventRepo = new InMemoryEventRepository();
+            var eventService = new BasicEventService(inMemoryEventRepo);
+            BookingService = new BasicBookingService(MockRepositoryBookings.Object, eventService);
 
-            Assert.Equal($"событие с ID {EventUnexistId} не найден", exception.Message);
+            var testEvent = eventService.CreateEvent(new EventDTO
+            {
+                Title = "newEvent",
+                Description = "CreatedForTest",
+                StartAt = DateTime.UtcNow,
+                EndAt = DateTime.UtcNow.AddDays(3)
+            });
+            eventService.DeleteEvent(testEvent.Id);
+            var exception = await Assert.ThrowsAsync<NotFoundException>(() => BookingService.CreateBookingAsync(testEvent.Id, CancellationToken.None));
+            Assert.Equal($"событие с ID {testEvent.Id} не найден", exception.Message);
         }
 
         // <summary>

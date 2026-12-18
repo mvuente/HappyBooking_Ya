@@ -23,7 +23,7 @@
         /// <returns> Постраничный массив событий </returns>
         public PaginatedResult GetAllEvents(
             string? title = null,
-            DateTime? from = null, 
+            DateTime? from = null,
             DateTime? to = null,
             int page = 1,
             int pageSize = 10);

@@ -54,21 +54,20 @@
                 eventId,
                 BookingStatus.Pending,
                 DateTime.UtcNow,
-                DateTime.MinValue
+                null
                 );
-
-            var booking = repoInMemory.GetOrAdd(newBookingGuid, newBooking);
+            repoInMemory[newBookingGuid] = newBooking;
 
             return Task.FromResult(newBooking);
         }
 
-            /// <summary>
-            /// Сохранение изменений в репозитории.
-            /// Метод пустой, так как в данной реализации репозиторий находится в памяти и не требует операций с базой
-            /// </summary>
-            public void SaveChanges()
-            {
-                return;
-            }
+        /// <summary>
+        /// Сохранение изменений в репозитории.
+        /// Метод пустой, так как в данной реализации репозиторий находится в памяти и не требует операций с базой
+        /// </summary>
+        public void SaveChanges()
+        {
+            return;
         }
     }
+}

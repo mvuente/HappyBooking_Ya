@@ -4,7 +4,7 @@
     /// Класс контроллер обработки событий
     /// </summary>
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class EventsController : ControllerBase
     {
         /// <summary>
@@ -78,14 +78,14 @@
         public ActionResult<ApiResult<EventResponse>> Get(Guid id)
         {
             var eventFound = _eventService.GetEvent(id);
-     
+
             return new OkObjectResult(new ApiResult<EventResponse>
             {
                 Data = eventFound,
                 Success = true,
                 StatusCode = HttpStatusCode.OK,
                 Message = "Получаем событие по его id из коллекции"
-            });      
+            });
         }
 
         /// <summary>
@@ -123,8 +123,8 @@
         public ActionResult<ApiBaseResult> Put(Guid id, [FromBody] EventDTO updatedEventDTO)
         {
             _eventService.ReplaceEvent(id, updatedEventDTO);
-      
-            return new NoContentResult();      
+
+            return new NoContentResult();
         }
 
         /// <summary>
@@ -136,16 +136,16 @@
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status404NotFound)]
         public ActionResult<ApiBaseResult> Delete(Guid id)
-        {    
-                _eventService.DeleteEvent(id);
-                return new NoContentResult();       
+        {
+            _eventService.DeleteEvent(id);
+            return new NoContentResult();
         }
 
         /// <summary>
         /// Метод создает бронирование для события
         /// </summary>
         /// <param name="id"> Идентификатор события </param>
-        /// <param name="ct"> ТОкен отмены </param>
+        /// <param name="ct"> Токен отмены </param>
         /// <returns> JSON структура с деталями ответа </returns>
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status202Accepted)]
@@ -157,20 +157,19 @@
 
             _bookingIdQueue.Enqueue(createdBooking.Id);
 
-            var location = Url.Action(
-                action: nameof(BookEventAsync),
-                values: new { id = createdBooking.Id }
-            ) ?? string.Empty;
-
-            HttpContext.Response.Headers[HeaderNames.Location] = location;
-            
-            return new ObjectResult(new ApiResult<BookingResponse>
+            var result = new ApiResult<BookingResponse>
             {
                 Data = createdBooking,
                 Success = true,
                 StatusCode = HttpStatusCode.Accepted,
                 Message = "Создано бронирование для события с заданным id"
-            });
+            };
+
+            return AcceptedAtRoute(
+                routeName: nameof(BookingsController.Get),
+                routeValues: new { id = createdBooking.Id },
+                value: result
+            );
         }
     }
 }
