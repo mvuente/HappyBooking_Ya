@@ -1,13 +1,11 @@
 ﻿using HappyBooking_Ya.Data;
 using HappyBooking_Ya.DTOs;
 using HappyBooking_Ya.Enums;
-using HappyBooking_Ya.Exceptions;
 using HappyBooking_Ya.models;
 using HappyBooking_Ya.Services;
 using HappyBooking_Ya.Workers;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
 
 namespace HappyBooking_Ya.Test.Services
 {
@@ -95,6 +93,7 @@ namespace HappyBooking_Ya.Test.Services
                 }
 
                 Assert.NotNull(bookingToTest);
+                Assert.NotNull(bookingToTest.ProcessedAt);
                 Assert.Equal(BookingStatus.Confirmed, bookingToTest.Status);
             }
             finally
@@ -133,6 +132,7 @@ namespace HappyBooking_Ya.Test.Services
                 }
 
                 Assert.NotNull(bookingToTest);
+                Assert.NotNull(bookingToTest.ProcessedAt);
                 Assert.Equal(BookingStatus.Rejected, bookingToTest.Status);
             }
             finally
