@@ -68,7 +68,6 @@
                 {
                     break;
                 }
-                await Task.Delay(TimeSpan.FromSeconds(2), ct);
             }
         }
     }
