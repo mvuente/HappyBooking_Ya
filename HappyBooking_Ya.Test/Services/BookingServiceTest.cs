@@ -164,12 +164,12 @@ namespace HappyBooking_Ya.Test.Services
             BookingService = new BasicBookingService(MockRepositoryBookings.Object, eventService);
 
             var testEvent = eventService.CreateEvent(new EventDTO
-                            {
-                                Title = "newEvent",
-                                Description = "CreatedForTest",
-                                StartAt = DateTime.UtcNow,
-                                EndAt = DateTime.UtcNow.AddDays(3)
-                            });
+            {
+                Title = "newEvent",
+                Description = "CreatedForTest",
+                StartAt = DateTime.UtcNow,
+                EndAt = DateTime.UtcNow.AddDays(3)
+            });
             eventService.DeleteEvent(testEvent.Id);
             var exception = await Assert.ThrowsAsync<NotFoundException>(() => BookingService.CreateBookingAsync(testEvent.Id, CancellationToken.None));
             Assert.Equal($"событие с ID {testEvent.Id} не найден", exception.Message);

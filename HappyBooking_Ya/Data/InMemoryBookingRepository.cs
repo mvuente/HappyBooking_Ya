@@ -56,8 +56,7 @@
                 DateTime.UtcNow,
                 null
                 );
-
-            var booking = repoInMemory.GetOrAdd(newBookingGuid, newBooking);
+            repoInMemory[newBookingGuid] = newBooking;
 
             return Task.FromResult(newBooking);
         }

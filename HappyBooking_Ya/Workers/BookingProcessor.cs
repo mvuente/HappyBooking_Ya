@@ -64,7 +64,7 @@
                         {
                             var oldBookingStatus = bookingToProcess.Status;
                             var eventToBook = _eventRepository.GetEventById(bookingToProcess.EventId);
-                            bookingToProcess.Status = eventToBook == null ? BookingStatus.Rejected : BookingStatus.Confirmed;   
+                            bookingToProcess.Status = eventToBook == null ? BookingStatus.Rejected : BookingStatus.Confirmed;
                             bookingToProcess.ProcessedAt = DateTime.UtcNow;
                             _logger.LogInformation(
                                 "Booking {BookingId} status changed from {OldStatus} to {NewStatus}",

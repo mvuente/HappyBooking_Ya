@@ -70,11 +70,11 @@ namespace HappyBooking_Ya.Test.Services
         /// </summary>
         [Fact]
         public async Task ProcessExistingEventTest()
-        {       
+        {
             var createdBookingInfo = await _bookingRepository.CreateBooking(_createdEvent.Id);
             _bookingIdQueue.Enqueue(createdBookingInfo.Id);
 
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3)); 
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
             await BookingProcessor.StartAsync(cts.Token);
 
             try
@@ -84,7 +84,7 @@ namespace HappyBooking_Ya.Test.Services
                 {
                     bookingToTest = await _bookingRepository.GetBookingById(createdBookingInfo.Id);
 
-                    if (bookingToTest.Status == BookingStatus.Confirmed)
+                    if (bookingToTest?.Status == BookingStatus.Confirmed)
                     {
                         break;
                     }
@@ -123,7 +123,7 @@ namespace HappyBooking_Ya.Test.Services
                 {
                     bookingToTest = await _bookingRepository.GetBookingById(createdBookingInfo.Id);
 
-                    if (bookingToTest.Status == BookingStatus.Rejected)
+                    if (bookingToTest?.Status == BookingStatus.Rejected)
                     {
                         break;
                     }
