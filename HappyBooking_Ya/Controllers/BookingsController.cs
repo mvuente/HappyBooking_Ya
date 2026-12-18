@@ -4,7 +4,7 @@
     /// Класс контроллер обработки бронирований
     /// </summary>
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class BookingsController : ControllerBase
     {
         /// <summary>

@@ -4,7 +4,7 @@
     /// Класс контроллер обработки событий
     /// </summary>
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class EventsController : ControllerBase
     {
         /// <summary>
