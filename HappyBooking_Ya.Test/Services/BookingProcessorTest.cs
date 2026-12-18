@@ -39,6 +39,11 @@ namespace HappyBooking_Ya.Test.Services
         private readonly ILogger<BookingProcessor> _logger;
 
         /// <summary>
+        /// Экземпляр события
+        /// </summary>
+        private readonly Event _createdEvent;
+
+        /// <summary>
         /// Конструктор класса
         /// </summary>
         /// <param name="bookingIdQueue"> Экземпляр класса очереди бронирований </param>
@@ -53,6 +58,13 @@ namespace HappyBooking_Ya.Test.Services
             _logger = NullLogger<BookingProcessor>.Instance; ;
 
             BookingProcessor = new BookingProcessor(_bookingIdQueue, _bookingRepository, _eventRepository, _logger);
+            _createdEvent = _eventRepository.CreateEvent(new EventDTO
+            {
+                Title = "newEvent",
+                Description = "CreatedForTest",
+                StartAt = DateTime.UtcNow,
+                EndAt = DateTime.UtcNow.AddDays(3)
+            });
         }
 
         /// <summary>
@@ -60,15 +72,8 @@ namespace HappyBooking_Ya.Test.Services
         /// </summary>
         [Fact]
         public async Task ProcessExistingEventTest()
-        {
-            var createdEvent = _eventRepository.CreateEvent(new EventDTO
-            {
-                Title = "newEvent",
-                Description = "CreatedForTest",
-                StartAt = DateTime.UtcNow,
-                EndAt = DateTime.UtcNow.AddDays(3)
-            });
-            var createdBookingInfo = await _bookingRepository.CreateBooking(createdEvent.Id);
+        {       
+            var createdBookingInfo = await _bookingRepository.CreateBooking(_createdEvent.Id);
             _bookingIdQueue.Enqueue(createdBookingInfo.Id);
 
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3)); 
@@ -105,6 +110,36 @@ namespace HappyBooking_Ya.Test.Services
         [Fact]
         public async Task ProcessDeletedEventTest()
         {
+            var createdBookingInfo = await _bookingRepository.CreateBooking(_createdEvent.Id);
+            _bookingIdQueue.Enqueue(createdBookingInfo.Id);
+            _eventRepository.DeleteEvent(_createdEvent.Id);
+
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            await BookingProcessor.StartAsync(cts.Token);
+
+            try
+            {
+                BookingInfo? bookingToTest = null;
+                while (!cts.Token.IsCancellationRequested)
+                {
+                    bookingToTest = await _bookingRepository.GetBookingById(createdBookingInfo.Id);
+
+                    if (bookingToTest.Status == BookingStatus.Rejected)
+                    {
+                        break;
+                    }
+
+                    await Task.Delay(20, cts.Token);
+                }
+
+                Assert.NotNull(bookingToTest);
+                Assert.Equal(BookingStatus.Rejected, bookingToTest.Status);
+            }
+            finally
+            {
+                await BookingProcessor.StopAsync(CancellationToken.None);
+                BookingProcessor.Dispose();
+            }
         }
     }
 }
