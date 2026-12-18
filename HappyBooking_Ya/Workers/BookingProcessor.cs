@@ -68,6 +68,10 @@
                 {
                     break;
                 }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Unhandled error occurred in booking processor loop.");
+                }
             }
         }
     }
