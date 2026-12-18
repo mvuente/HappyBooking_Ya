@@ -4,12 +4,7 @@ using HappyBooking_Ya.Enums;
 using HappyBooking_Ya.Exceptions;
 using HappyBooking_Ya.models;
 using HappyBooking_Ya.Services;
-using Microsoft.Extensions.Logging;
 using Moq;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Text;
 
 namespace HappyBooking_Ya.Test.Services
 {
