@@ -14,4 +14,5 @@ global using Microsoft.Net.Http.Headers;
 global using System.Collections.Concurrent;
 global using System.ComponentModel.DataAnnotations;
 global using System.Net;
+global using System.Text.Json.Serialization;
 global using System.Threading.Tasks;
