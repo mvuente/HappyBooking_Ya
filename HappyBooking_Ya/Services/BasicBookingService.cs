@@ -59,12 +59,6 @@
             ct.ThrowIfCancellationRequested();
 
             var eventToBook = eventService.GetEvent(eventId);
-
-            if (eventToBook == null)
-            {
-                throw new NotFoundException("событие", eventId);
-            }
-
             var createdBooking = await bookingRepository.CreateBooking(eventId);
 
             return new BookingResponse(

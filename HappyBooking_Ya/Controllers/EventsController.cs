@@ -145,7 +145,7 @@
         /// Метод создает бронирование для события
         /// </summary>
         /// <param name="id"> Идентификатор события </param>
-        /// <param name="ct"> ТОкен отмены </param>
+        /// <param name="ct"> Токен отмены </param>
         /// <returns> JSON структура с деталями ответа </returns>
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiBaseResult), StatusCodes.Status202Accepted)]
@@ -156,25 +156,6 @@
             var createdBooking = await _bookingService.CreateBookingAsync(id, ct);
 
             _bookingIdQueue.Enqueue(createdBooking.Id);
-            /*
-            var location = Url.Action(
-                action: nameof(BookEventAsync),
-                values: new { id = createdBooking.Id }
-            ) ?? string.Empty;
-
-            HttpContext.Response.Headers[HeaderNames.Location] = location;
-            
-            return new ObjectResult(new ApiResult<BookingResponse>
-            {
-                Data = createdBooking,
-                Success = true,
-                StatusCode = HttpStatusCode.Accepted,
-                Message = "Создано бронирование для события с заданным id"
-            })
-            {
-                StatusCode = (int)HttpStatusCode.Accepted
-            };
-            */
 
             var result = new ApiResult<BookingResponse>
             {

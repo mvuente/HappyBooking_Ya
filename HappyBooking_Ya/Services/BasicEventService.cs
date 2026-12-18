@@ -17,7 +17,6 @@
         public BasicEventService(IEventRepository _eventRepository)
         {
             eventRepository = _eventRepository;
-            //bookingService = _bookingService;
         }
 
         /// <summary>

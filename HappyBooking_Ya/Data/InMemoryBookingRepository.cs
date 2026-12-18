@@ -54,7 +54,7 @@
                 eventId,
                 BookingStatus.Pending,
                 DateTime.UtcNow,
-                DateTime.MinValue
+                null
                 );
 
             var booking = repoInMemory.GetOrAdd(newBookingGuid, newBooking);
